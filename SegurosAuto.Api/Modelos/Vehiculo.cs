@@ -7,5 +7,6 @@ public class Vehiculo
     public required string Marca { get; set; }
     public required string Modelo { get; set; }
     public int Anio { get; set; }
+    /// <summary>Valor comercial del vehículo en USD.</summary>
     public decimal ValorComercial { get; set; }
 }

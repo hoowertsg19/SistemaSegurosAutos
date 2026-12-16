@@ -10,7 +10,7 @@
   <a href="SegurosAuto.Pruebas/SegurosAuto.Pruebas.csproj"><img src="docs/insignias/xunit.svg" alt="xUnit 2.9.3" height="22"></a>
 </p>
 
-API REST para emitir pólizas de automóvil. A partir del cliente, el vehículo y las coberturas elegidas, el servidor calcula la prima, asigna un número único y guarda la póliza para su consulta.
+API REST para emitir y consultar pólizas de automóvil. El servidor calcula la prima según las coberturas elegidas y asigna un número único a cada póliza. Todos los importes se expresan en **dólares estadounidenses (USD)**.
 
 <p align="center">
   <a href="#instalación"><strong>Instalación</strong></a> &nbsp; · &nbsp;
@@ -72,7 +72,7 @@ En Swagger, abra `POST /api/polizas/emitir`, seleccione **Try it out**, pegue el
 }
 ```
 
-Con el catálogo inicial, la API responde `201 Created`. La prima es **350** por Robo (150) y Choque (200). La suma asegurada es **15 000**.
+Con el catálogo inicial, la API responde `201 Created`. La prima es **350 USD** por Robo (150 USD) y Choque (200 USD). La suma asegurada es **15 000 USD**.
 
 | Operación | Ruta |
 | --- | --- |
@@ -105,7 +105,7 @@ erDiagram
     }
 ```
 
-La clave compuesta de `PolizaCoberturas` evita repetir una cobertura en la misma póliza. La tabla conserva el nombre y el monto aplicados, de modo que la prima del ejemplo sigue siendo **350** aunque cambien las tarifas del catálogo.
+La clave compuesta de `PolizaCoberturas` evita repetir una cobertura en la misma póliza. La tabla conserva el nombre y el monto aplicados, de modo que la prima del ejemplo sigue siendo **350 USD** aunque cambien las tarifas del catálogo.
 
 <details>
 <summary>Reglas de negocio y supuestos del prototipo</summary>

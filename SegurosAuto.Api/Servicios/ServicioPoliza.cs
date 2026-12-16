@@ -60,5 +60,12 @@ public class ServicioPoliza(ContextoSeguros datos)
                 p.Vehiculo.Placa, p.SumaAsegurada, p.PrimaTotal)).ToListAsync();
 }
 
+/// <param name="Id">Identificador para consultar el detalle de la póliza.</param>
+/// <param name="NumeroPoliza">Número único asignado al emitir la póliza.</param>
+/// <param name="FechaEmision">Fecha y hora de emisión en UTC.</param>
+/// <param name="Cliente">Nombre del cliente asegurado.</param>
+/// <param name="Placa">Placa del vehículo asegurado.</param>
+/// <param name="SumaAsegurada">Valor asegurado del vehículo en USD.</param>
+/// <param name="PrimaTotal">Importe total a pagar por la póliza en USD.</param>
 public record ResumenPoliza(int Id, Guid NumeroPoliza, DateTimeOffset FechaEmision,
     string Cliente, string Placa, decimal SumaAsegurada, decimal PrimaTotal);

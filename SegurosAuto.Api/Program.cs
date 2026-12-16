@@ -18,7 +18,12 @@ constructor.Services.AddControllers().ConfigureApiBehaviorOptions(opciones =>
 constructor.Services.AddEndpointsApiExplorer();
 constructor.Services.AddSwaggerGen(opciones =>
 {
-    opciones.SwaggerDoc("v1", new() { Title = "Emisión de seguros de auto", Version = "v1" });
+    opciones.SwaggerDoc("v1", new()
+    {
+        Title = "Emisión de seguros de auto",
+        Version = "v1",
+        Description = "Todos los importes se expresan en dólares estadounidenses (USD). Envíe los valores como números, sin símbolo de moneda."
+    });
     opciones.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "SegurosAuto.Api.xml"));
 });
 

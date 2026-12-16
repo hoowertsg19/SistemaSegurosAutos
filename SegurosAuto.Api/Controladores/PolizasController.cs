@@ -11,7 +11,8 @@ public class PolizasController(ServicioPoliza servicio) : ControllerBase
 {
     /// <summary>Emite una póliza y calcula su prima con las coberturas seleccionadas.</summary>
     /// <remarks>
-    /// Ejemplo con los datos iniciales:
+    /// Con el catálogo inicial, Robo (150 USD) y Choque (200 USD) suman una prima de 350 USD.
+    /// El valor comercial del vehículo determina la suma asegurada de 15 000 USD.
     ///
     ///     {
     ///       "clienteId": 1,

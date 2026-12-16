@@ -18,6 +18,7 @@ public class DatosCobertura
 {
     [Required, MaxLength(100)]
     public required string Nombre { get; set; }
+    /// <summary>Importe que aporta la cobertura a la prima, en USD.</summary>
     [Importe]
     public decimal MontoCobertura { get; set; }
 }
@@ -33,6 +34,7 @@ public class DatosVehiculo
     /// <summary>Año del vehículo, desde 1886 hasta el año siguiente al actual.</summary>
     [AnioVehiculo]
     public int Anio { get; set; }
+    /// <summary>Valor comercial del vehículo en USD.</summary>
     [Importe]
     public decimal ValorComercial { get; set; }
 }
