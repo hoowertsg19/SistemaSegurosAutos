@@ -1,0 +1,51 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace SegurosAuto.Api.DTOs;
+
+public class DatosCliente
+{
+    [Required, MaxLength(120)]
+    public required string Nombre { get; set; }
+    [Required, MaxLength(30)]
+    public required string Identificacion { get; set; }
+    [Required, MaxLength(254), EmailAddress(ErrorMessage = "Campo: Correo electrónico inválido.")]
+    public required string Correo { get; set; }
+}
+
+public class DatosCobertura
+{
+    [Required, MaxLength(100)]
+    public required string Nombre { get; set; }
+    [Importe]
+    public decimal MontoCobertura { get; set; }
+}
+
+public class DatosVehiculo
+{
+    [Required, MaxLength(20)]
+    public required string Placa { get; set; }
+    [Required, MaxLength(60)]
+    public required string Marca { get; set; }
+    [Required, MaxLength(60)]
+    public required string Modelo { get; set; }
+    [Range(1000, 9999, ErrorMessage = "Campo: Indique el año con cuatro cifras.")]
+    public int Anio { get; set; }
+    [Importe]
+    public decimal ValorComercial { get; set; }
+}
+
+public class SolicitudEmision
+{
+    [Range(1, int.MaxValue)]
+    public int ClienteId { get; set; }
+    [Required]
+    public required DatosVehiculo Vehiculo { get; set; }
+    [Required, MinLength(1, ErrorMessage = "Campo: Seleccione al menos una cobertura.")]
+    public required int[] CoberturaIds { get; set; }
+}
+
+public class ImporteAttribute() : ValidationAttribute("Campo: Use un importe positivo con hasta 12 enteros y dos decimales.")
+{
+    public override bool IsValid(object? valor) =>
+        valor is decimal monto && monto is > 0 and <= 999999999999.99m && decimal.Round(monto, 2) == monto;
+}
