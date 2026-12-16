@@ -9,10 +9,10 @@ namespace SegurosAuto.Pruebas;
 public class PruebasIntegracion(ServidorPruebas servidor) : IClassFixture<ServidorPruebas>
 {
     private const string emitir = "/api/polizas/emitir";
-    private static object Solicitud(int clienteId, int[] ids, decimal valor = 15000) => new
+    private static object Solicitud(int clienteId, int[] ids, decimal valor = 15000, int anio = 2020) => new
     {
         clienteId,
-        vehiculo = new { placa = "M123456", marca = "Toyota", modelo = "Yaris", anio = 2020, valorComercial = valor },
+        vehiculo = new { placa = "M123456", marca = "Toyota", modelo = "Yaris", anio, valorComercial = valor },
         coberturaIds = ids,
         primaTotal = 1
     };
@@ -53,6 +53,31 @@ public class PruebasIntegracion(ServidorPruebas servidor) : IClassFixture<Servid
         Assert.Equal(antes, await api.GetStringAsync("/api/polizas"));
     }
 
+    [Theory]
+    [InlineData(1885, HttpStatusCode.BadRequest)]
+    [InlineData(1886, HttpStatusCode.Created)]
+    [InlineData(9999, HttpStatusCode.BadRequest)]
+    public async Task Emision_ValidaAnioVehiculo(int anio, HttpStatusCode esperado)
+    {
+        using var api = servidor.CreateClient();
+        var respuesta = await api.PostAsJsonAsync(emitir, Solicitud(1, [1], anio: anio));
+        Assert.Equal(esperado, respuesta.StatusCode);
+    }
+
+    [Fact]
+    public async Task Emision_AdmiteComoMaximoElModeloDelProximoAnio()
+    {
+        using var api = servidor.CreateClient();
+        var maximo = DateTime.UtcNow.Year + 1;
+        var valido = await api.PostAsJsonAsync(emitir, Solicitud(1, [1], anio: maximo));
+        Assert.Equal(HttpStatusCode.Created, valido.StatusCode);
+
+        var antes = await api.GetStringAsync("/api/polizas");
+        var invalido = await api.PostAsJsonAsync(emitir, Solicitud(1, [1], anio: maximo + 1));
+        Assert.Equal(HttpStatusCode.BadRequest, invalido.StatusCode);
+        Assert.Equal(antes, await api.GetStringAsync("/api/polizas"));
+    }
+
     [Fact]
     public async Task EmisionesSimultaneas_GeneranNumerosDistintos()
     {
@@ -88,6 +113,22 @@ public class PruebasIntegracion(ServidorPruebas servidor) : IClassFixture<Servid
         Assert.Contains("Actualizado", await api.GetStringAsync(ruta));
         Assert.Equal(HttpStatusCode.NoContent, (await api.DeleteAsync(enlace)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync(enlace)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("clientes", "Cliente")]
+    [InlineData("coberturas", "Cobertura")]
+    [InlineData("polizas", "Poliza")]
+    public async Task Swagger_DescribeResultadosDeConsultaPorId(string recurso, string modelo)
+    {
+        using var api = servidor.CreateClient();
+        var documento = await api.GetFromJsonAsync<JsonElement>("/swagger/v1/swagger.json");
+        var respuestas = documento.GetProperty("paths").GetProperty($"/api/{recurso}/{{id}}")
+            .GetProperty("get").GetProperty("responses");
+        Assert.True(respuestas.TryGetProperty("404", out _));
+        var esquema = respuestas.GetProperty("200").GetProperty("content")
+            .GetProperty("application/json").GetProperty("schema");
+        Assert.Equal($"#/components/schemas/{modelo}", esquema.GetProperty("$ref").GetString());
     }
 
     [Fact]

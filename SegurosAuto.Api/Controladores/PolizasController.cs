@@ -6,6 +6,7 @@ using SegurosAuto.Api.Servicios;
 namespace SegurosAuto.Api.Controladores;
 
 [ApiController, Route("api/polizas")]
+[ProducesResponseType<ProblemDetails>(500)]
 public class PolizasController(ServicioPoliza servicio) : ControllerBase
 {
     /// <summary>Emite una póliza y calcula su prima con las coberturas seleccionadas.</summary>
@@ -22,6 +23,7 @@ public class PolizasController(ServicioPoliza servicio) : ControllerBase
     [ProducesResponseType<Poliza>(201)]
     [ProducesResponseType(400)]
     [ProducesResponseType(404)]
+    [ProducesResponseType<ProblemDetails>(409)]
     public async Task<ActionResult<Poliza>> Emitir(SolicitudEmision solicitud)
     {
         var poliza = await servicio.EmitirAsync(solicitud);
@@ -30,11 +32,13 @@ public class PolizasController(ServicioPoliza servicio) : ControllerBase
 
     /// <summary>Consulta el vehículo, cliente y coberturas de una emisión por su ID.</summary>
     [HttpGet("{id:int}")]
+    [ProducesResponseType<Poliza>(200)]
     [ProducesResponseType(404)]
     public async Task<ActionResult<Poliza>> Consultar(int id) =>
         await servicio.ConsultarAsync(id) ?? throw new ErrorSolicitud(404, "La póliza no existe.");
 
     /// <summary>Lista las emisiones desde la más reciente.</summary>
     [HttpGet]
+    [ProducesResponseType<List<ResumenPoliza>>(200)]
     public Task<List<ResumenPoliza>> Historial() => servicio.HistorialAsync();
 }

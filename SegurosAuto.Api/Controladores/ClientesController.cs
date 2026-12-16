@@ -6,14 +6,17 @@ using SegurosAuto.Api.Servicios;
 namespace SegurosAuto.Api.Controladores;
 
 [ApiController, Route("api/clientes")]
+[ProducesResponseType<ProblemDetails>(500)]
 public class ClientesController(ServicioCliente servicio) : ControllerBase
 {
     /// <summary>Lista los registros de clientes.</summary>
     [HttpGet]
+    [ProducesResponseType<List<Cliente>>(200)]
     public Task<List<Cliente>> Listar() => servicio.ListarAsync();
 
     /// <summary>Consulta por identificador.</summary>
     [HttpGet("{id:int}")]
+    [ProducesResponseType<Cliente>(200)]
     [ProducesResponseType(404)]
     public Task<Cliente> Consultar(int id) => servicio.ObtenerAsync(id);
 
@@ -21,6 +24,7 @@ public class ClientesController(ServicioCliente servicio) : ControllerBase
     [HttpPost]
     [ProducesResponseType<Cliente>(201)]
     [ProducesResponseType(400)]
+    [ProducesResponseType<ProblemDetails>(409)]
     public async Task<ActionResult<Cliente>> Crear(DatosCliente entrada)
     {
         var registro = await servicio.CrearAsync(entrada);
@@ -32,6 +36,7 @@ public class ClientesController(ServicioCliente servicio) : ControllerBase
     [ProducesResponseType(204)]
     [ProducesResponseType(400)]
     [ProducesResponseType(404)]
+    [ProducesResponseType<ProblemDetails>(409)]
     public async Task<IActionResult> Actualizar(int id, DatosCliente entrada)
     {
         await servicio.ActualizarAsync(id, entrada);

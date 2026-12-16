@@ -67,10 +67,17 @@ La API devuelve 400 para datos inválidos o coberturas repetidas, 404 para regis
 ## Decisiones y supuestos del prototipo
 
 - El enunciado menciona CRUD sin indicar entidades. Se aplica a clientes y coberturas. Los vehículos se registran al emitir y las pólizas solo admiten emisión y consulta.
+- Para el prototipo se admiten vehículos desde 1886 hasta el año siguiente al actual (UTC), ambos incluidos. El límite superior permite registrar modelos del próximo año. Fuera de ese rango, la API responde con 400 y no registra la emisión.
 - Se toma el valor comercial como suma asegurada. La prima sigue la fórmula de ejemplo del enunciado. El servidor suma los montos de las coberturas seleccionadas y descarta cualquier prima enviada por el consumidor.
 - Cada emisión registra el vehículo tal como se declaró, incluso si la placa ya apareció antes. La póliza conserva el nombre y el monto de cada cobertura aplicada. Los datos del cliente se consultan desde el registro actual.
 - Los importes se manejan con `decimal`. Se admiten importes positivos con hasta dos decimales. La fecha de emisión se registra en UTC y el número de póliza se genera como GUID con índice único.
 - Los controladores gestionan HTTP, los servicios aplican las reglas y `ContextoSeguros` gestiona el acceso a datos mediante EF Core. Una sola llamada a `SaveChangesAsync` guarda la emisión completa en una transacción.
+
+### Por qué se conserva el monto aplicado
+
+`Coberturas.MontoCobertura` indica el precio vigente del catálogo. `PolizaCoberturas.MontoAplicado` registra cuánto aportó esa cobertura a la prima de una póliza concreta. Si Robo pasa de 150 a 300, el detalle de una póliza emitida antes del cambio debe seguir mostrando 150 para que el desglose coincida con la prima original.
+
+Esta decisión es compatible con la tercera forma normal (3FN). El monto aplicado depende de la clave completa `(PolizaId, CoberturaId)`. Conocer solo la cobertura no basta para saber cuánto se aplicó en cada emisión. Conservar ese importe requiere espacio adicional, pero permite reconstruir el desglose histórico sin consultar tarifas anteriores.
 
 ## Modelo de datos
 

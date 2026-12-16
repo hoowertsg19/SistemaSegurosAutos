@@ -28,10 +28,22 @@ public class DatosVehiculo
     public required string Marca { get; set; }
     [Required, MaxLength(60)]
     public required string Modelo { get; set; }
-    [Range(1000, 9999, ErrorMessage = "Campo: Indique el año con cuatro cifras.")]
+    /// <summary>Año del vehículo, desde 1886 hasta el año siguiente al actual.</summary>
+    [AnioVehiculo]
     public int Anio { get; set; }
     [Importe]
     public decimal ValorComercial { get; set; }
+}
+
+public class AnioVehiculoAttribute : ValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? valor, ValidationContext contexto)
+    {
+        var maximo = DateTime.UtcNow.Year + 1;
+        return valor is int anio && anio >= 1886 && anio <= maximo
+            ? ValidationResult.Success
+            : new ValidationResult($"Campo: El año del vehículo debe estar entre 1886 y {maximo}.");
+    }
 }
 
 public class SolicitudEmision
