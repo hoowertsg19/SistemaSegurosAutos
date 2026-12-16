@@ -38,7 +38,7 @@ Adapte el servidor y la autenticación a su entorno. Mantenga las credenciales f
 
 </details>
 
-Desde la raíz de la solución, aplique la [migración inicial](SegurosAuto.Api/Migraciones/20261216032301_Inicial.cs) para crear `SegurosAuto` con datos de ejemplo y luego inicie la API.
+Desde la raíz de la solución, aplique las [migraciones](SegurosAuto.Api/Migraciones) para crear o actualizar `SegurosAuto` con datos de ejemplo y luego inicie la API.
 
 ```powershell
 dotnet ef database update --project SegurosAuto.Api
@@ -99,6 +99,24 @@ El CRUD básico se aplica a clientes y coberturas. Los vehículos se registran d
 | `POST` | `/api/clientes` | `/api/coberturas` | Registro creado (201) |
 | `PUT` | `/api/clientes/{id}` | `/api/coberturas/{id}` | Registro actualizado (204) |
 | `DELETE` | `/api/clientes/{id}` | `/api/coberturas/{id}` | Registro eliminado (204) |
+
+### Cédula y RUC de Nicaragua
+
+Al crear o editar un cliente, envíe `identificacion` como texto para conservar los ceros iniciales. La API admite los siguientes formatos de 14 caracteres, sin contar los guiones.
+
+| Identificación | Formato | Ejemplo ficticio |
+| :--- | :--- | :--- |
+| Cédula o RUC de nacional con cédula | 3 cifras de municipio, fecha `DDMMAA`, 4 cifras consecutivas y una letra | `001-150595-9999K` o `0011505959999K` |
+| RUC de persona jurídica | `J` y 13 dígitos | `J0001234567890` |
+| RUC de nacional sin cédula | `N` y 13 dígitos | `N0001234567892` |
+| RUC de extranjero residente | `R` y 13 dígitos | `R0001234567893` |
+| RUC de extranjero no residente | `E` y 13 dígitos | `E0001234567894` |
+
+La API comprueba la estructura y la fecha de la cédula, descarta el código municipal `000` y guarda la identificación en mayúsculas, sin guiones ni espacios exteriores. Enviar la misma cédula con otra presentación para un segundo cliente produce un conflicto (409).
+
+La validación es de formato. No comprueba la asignación del municipio, el cálculo de la letra ni la existencia o vigencia del documento en registros oficiales.
+
+Fuentes de referencia · [Ley de Identificación Ciudadana, art. 31](https://www.pgr.gob.ni/PDF/2024/GACETA/GACETA_18_01_2024.pdf#page=39) · [Presentación de la cédula ante la DGI](https://dgienlinea.dgi.gob.ni/seguridad/registro_usuario.php?opcion=2) · [Formatos de RUC publicados por la DGI](https://www.dgi.gob.ni/pdfNoticia/1715)
 
 ### Errores que se pueden comprobar
 

@@ -6,7 +6,9 @@ public class DatosCliente
 {
     [Required, MaxLength(120)]
     public required string Nombre { get; set; }
-    [Required, MaxLength(30)]
+    /// <summary>Cédula nicaragüense con o sin guiones, o RUC de 14 caracteres.</summary>
+    /// <example>001-150595-9999K</example>
+    [Required(ErrorMessage = "Campo: Ingrese la cédula o el RUC."), IdentificacionNicaraguense]
     public required string Identificacion { get; set; }
     [Required, MaxLength(254), EmailAddress(ErrorMessage = "Campo: Correo electrónico inválido.")]
     public required string Correo { get; set; }

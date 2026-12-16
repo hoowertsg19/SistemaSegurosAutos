@@ -18,7 +18,7 @@ public class ServicioCliente(ContextoSeguros datos)
         var cliente = new Cliente
         {
             Nombre = entrada.Nombre.Trim(),
-            Identificacion = entrada.Identificacion.Trim(),
+            Identificacion = IdentificacionNicaraguenseAttribute.Normalizar(entrada.Identificacion),
             Correo = entrada.Correo.Trim()
         };
         datos.Clientes.Add(cliente);
@@ -30,7 +30,7 @@ public class ServicioCliente(ContextoSeguros datos)
     {
         var cliente = await ObtenerAsync(id);
         cliente.Nombre = entrada.Nombre.Trim();
-        cliente.Identificacion = entrada.Identificacion.Trim();
+        cliente.Identificacion = IdentificacionNicaraguenseAttribute.Normalizar(entrada.Identificacion);
         cliente.Correo = entrada.Correo.Trim();
         await datos.SaveChangesAsync();
     }

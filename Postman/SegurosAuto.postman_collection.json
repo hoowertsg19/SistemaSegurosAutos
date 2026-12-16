@@ -186,7 +186,7 @@
         "url": "{{base}}/api/clientes",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Cliente temporal\",\n  \"identificacion\": \"POST-{{$timestamp}}\",\n  \"correo\": \"temporal@example.org\"\n}",
+          "raw": "{\n  \"nombre\": \"Cliente temporal\",\n  \"identificacion\": \"001-290296-0001x\",\n  \"correo\": \"temporal@example.org\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -201,6 +201,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Cédula sin guiones y en mayúsculas\", () => pm.expect(pm.response.json().identificacion).to.equal(\"0012902960001X\"));",
               "pm.collectionVariables.set(\"registroId\", pm.response.json().id);"
             ]
           }
@@ -239,7 +240,7 @@
         "url": "{{base}}/api/clientes/{{registroId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Registro actualizado\",\n  \"identificacion\": \"EDIT-{{$timestamp}}\",\n  \"correo\": \"temporal@example.org\"\n}",
+          "raw": "{\n  \"nombre\": \"Registro actualizado\",\n  \"identificacion\": \"J000{{$timestamp}}\",\n  \"correo\": \"temporal@example.org\"\n}",
           "options": {
             "raw": {
               "language": "json"

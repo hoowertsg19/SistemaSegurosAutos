@@ -57,7 +57,7 @@ namespace SegurosAuto.Api.Migraciones
                         {
                             Id = 1,
                             Correo = "ana@example.com",
-                            Identificacion = "DEMO-001",
+                            Identificacion = "0010101909999F",
                             Nombre = "Ana López"
                         });
                 });

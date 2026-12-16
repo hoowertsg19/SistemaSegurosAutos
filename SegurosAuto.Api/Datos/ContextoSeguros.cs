@@ -18,7 +18,7 @@ public class ContextoSeguros(DbContextOptions<ContextoSeguros> opciones) : DbCon
         cliente.Property(c => c.Identificacion).HasMaxLength(30);
         cliente.Property(c => c.Correo).HasMaxLength(254);
         cliente.HasIndex(c => c.Identificacion).IsUnique();
-        cliente.HasData(new Cliente { Id = 1, Nombre = "Ana López", Identificacion = "DEMO-001", Correo = "ana@example.com" });
+        cliente.HasData(new Cliente { Id = 1, Nombre = "Ana López", Identificacion = "0010101909999F", Correo = "ana@example.com" });
 
         var cobertura = modelo.Entity<Cobertura>();
         cobertura.Property(c => c.Nombre).HasMaxLength(100);

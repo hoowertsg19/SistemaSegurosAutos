@@ -99,7 +99,7 @@ public class PruebasIntegracion(ServidorPruebas servidor) : IClassFixture<Servid
         using var api = servidor.CreateClient();
         var ruta = "/api/" + catalogo;
         object Datos(string nombre) => catalogo == "clientes"
-            ? new { nombre, identificacion = "ABC", correo = "prueba@example.org" }
+            ? new { nombre, identificacion = "J0001234567890", correo = "prueba@example.org" }
             : new { nombre, montoCobertura = 50 };
 
         var creado = await api.PostAsJsonAsync(ruta, Datos("Temporal"));
