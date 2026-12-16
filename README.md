@@ -21,7 +21,7 @@ API REST para emitir y consultar pólizas de automóvil. El servidor calcula la 
 
 ## Instalación
 
-Necesita **Git**, el **SDK de .NET 10** y **SQL Server** con permisos para crear bases de datos. Los comandos se ejecutan en PowerShell.
+Necesita **Git**, el **SDK de .NET 10** y **SQL Server 2019 o superior** (probado en SQL Server 2022). La cuenta de SQL Server debe tener permisos para crear bases de datos. Los comandos se ejecutan en PowerShell.
 
 **1. Clone el repositorio y restaure las dependencias.**
 
