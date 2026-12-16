@@ -105,7 +105,9 @@ erDiagram
     }
 ```
 
-La clave compuesta de `PolizaCoberturas` evita repetir una cobertura en la misma póliza. La tabla conserva el nombre y el monto aplicados, de modo que la prima del ejemplo sigue siendo **350 USD** aunque cambien las tarifas del catálogo.
+**¿Por qué se creó `PolizaCoberturas`?** Una póliza puede incluir varias coberturas y una misma cobertura puede formar parte de muchas pólizas. Esta tabla intermedia representa esa relación de muchos a muchos. La clave compuesta `(PolizaId, CoberturaId)` impide agregar dos veces la misma cobertura a una póliza.
+
+En el ejemplo se guardan dos filas, una para Robo (150 USD) y otra para Choque (200 USD). Cada fila conserva el nombre y el monto aplicados al emitir la póliza. Si después Robo sube a 180 USD, el detalle de esa póliza sigue mostrando 150 USD por Robo y una prima total de **350 USD**.
 
 <details>
 <summary>Reglas de negocio y supuestos del prototipo</summary>
