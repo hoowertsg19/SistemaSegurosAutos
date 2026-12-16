@@ -3,20 +3,27 @@
 </h1>
 
 <p align="center">
-  <a href="#ejecución-local"><strong>Instalación</strong></a> &nbsp; · &nbsp;
+  <a href="SegurosAuto.Api/Program.cs"><img src="docs/insignias/csharp.svg" alt="C# 14" height="22"></a>
+  <a href="SegurosAuto.Api/SegurosAuto.Api.csproj"><img src="docs/insignias/aspnet.svg" alt="ASP.NET Core 10" height="22"></a>
+  <a href="SegurosAuto.Api/Datos/ContextoSeguros.cs"><img src="docs/insignias/efcore.svg" alt="Entity Framework Core 10" height="22"></a>
+  <a href="SegurosAuto.Api/Migraciones"><img src="docs/insignias/sqlserver.svg" alt="SQL Server 2022" height="22"></a>
+  <a href="SegurosAuto.Pruebas/SegurosAuto.Pruebas.csproj"><img src="docs/insignias/xunit.svg" alt="xUnit 2.9.3" height="22"></a>
+</p>
+
+API REST para emitir pólizas de automóvil. A partir del cliente, el vehículo y las coberturas elegidas, el servidor calcula la prima, asigna un número único y guarda la póliza para su consulta.
+
+<p align="center">
+  <a href="#instalación"><strong>Instalación</strong></a> &nbsp; · &nbsp;
   <a href="#primera-emisión"><strong>Primera emisión</strong></a> &nbsp; · &nbsp;
-  <a href="#endpoints"><strong>Endpoints</strong></a> &nbsp; · &nbsp;
-  <a href="#modelo-de-datos"><strong>Modelo de datos</strong></a> &nbsp; · &nbsp;
+  <a href="#diseño"><strong>Diseño</strong></a> &nbsp; · &nbsp;
   <a href="#pruebas"><strong>Pruebas</strong></a>
 </p>
 
-Un ejecutivo selecciona un cliente, registra el vehículo y elige las coberturas. La API calcula la prima, genera un número de póliza único y guarda la emisión para consultar su detalle o el historial.
+## Instalación
 
-**C# · ASP.NET Core 10 · Entity Framework Core 10 · SQL Server**
+Necesita **Git**, el **SDK de .NET 10** y **SQL Server** con permisos para crear bases de datos. Los comandos se ejecutan en PowerShell.
 
-## Ejecución local
-
-Se necesita el SDK de .NET 10 y una instancia de SQL Server de desarrollo con permisos para crear bases de datos. La [configuración predeterminada](SegurosAuto.Api/appsettings.json) utiliza SQL Server Express LocalDB en Windows, con autenticación integrada e instancia `MSSQLLocalDB`.
+**1. Clone el repositorio y restaure las dependencias.**
 
 ```powershell
 git clone https://github.com/hoowertsg19/SistemaSegurosAutos.git
@@ -25,34 +32,31 @@ dotnet tool restore
 dotnet restore
 ```
 
-<details>
-<summary><strong>Usar otra instancia de SQL Server</strong></summary>
+**2. Configure la conexión.** Si utiliza SQL Server Express LocalDB en Windows (`MSSQLLocalDB`), continúe con el paso 3.
 
-Antes de crear la base, defina la conexión en la misma sesión de PowerShell. Este ejemplo utiliza la instancia predeterminada de Windows y autenticación integrada.
+<details>
+<summary>Usar otra instancia de SQL Server</summary>
+
+Sustituya `localhost` por el nombre de su servidor en SSMS. Este ejemplo usa autenticación de Windows. Ejecute los siguientes pasos en la misma terminal para conservar la configuración.
 
 ```powershell
 $env:ConnectionStrings__Seguros = "Server=localhost;Database=SegurosAuto;Integrated Security=true;TrustServerCertificate=true"
 ```
 
-Adapte el servidor y la autenticación a su entorno. Mantenga las credenciales fuera del repositorio.
-
 </details>
 
-Desde la raíz de la solución, aplique las [migraciones](SegurosAuto.Api/Migraciones) para crear o actualizar `SegurosAuto` con datos de ejemplo y luego inicie la API.
+**3. Cree la base e inicie la API.** Las [migraciones de EF Core](SegurosAuto.Api/Migraciones) crean o actualizan `SegurosAuto` e incluyen un cliente y tres coberturas de ejemplo.
 
 ```powershell
 dotnet ef database update --project SegurosAuto.Api
 dotnet run --project SegurosAuto.Api --urls http://localhost:5050
 ```
 
-Abra **[Swagger en localhost](http://localhost:5050/swagger/index.html)**. La raíz `/` no tiene página de inicio. Para detener el servidor, pulse `Ctrl+C`.
-
-> [!NOTE]
-> Este prototipo se ejecuta en un entorno local sin autenticación. Utilice únicamente datos ficticios.
+Abra [Swagger](http://localhost:5050/swagger/index.html) o importe la [colección de Postman](Postman/SegurosAuto.postman_collection.json). El prototipo es local y no requiere autenticación. Use datos ficticios.
 
 ## Primera emisión
 
-La migración registra a Ana López con ID `1` y crea las coberturas de Robo (`1`), Choque (`2`) y Responsabilidad civil (`3`). En Swagger, abra **`POST /api/polizas/emitir`**, seleccione **Try it out**, pegue el siguiente cuerpo y pulse **Execute**.
+En Swagger, abra `POST /api/polizas/emitir`, seleccione **Try it out**, pegue el cuerpo y pulse **Execute**.
 
 ```json
 {
@@ -68,65 +72,24 @@ La migración registra a Ana López con ID `1` y crea las coberturas de Robo (`1
 }
 ```
 
-Con el catálogo inicial, la respuesta es **`201 Created`**. La cabecera `Location` apunta al detalle de la nueva póliza.
+Con el catálogo inicial, la API responde `201 Created`. La prima es **350** por Robo (150) y Choque (200). La suma asegurada es **15 000**.
 
-| Coberturas seleccionadas | Prima total | Suma asegurada |
-| :--- | ---: | ---: |
-| Robo (150) + Choque (200) | **350** | **15 000** |
+| Operación | Ruta |
+| --- | --- |
+| Gestionar clientes y coberturas | `/api/clientes` y `/api/coberturas` (CRUD) |
+| Consultar el detalle con el `id` recibido | `GET /api/polizas/{id}` |
+| Revisar el historial | `GET /api/polizas` |
 
-Copie el `id` numérico de la respuesta en `GET /api/polizas/{id}` para verificar el desglose. El campo `numeroPoliza` identifica la póliza mediante un GUID y es independiente del ID interno.
+## Diseño
 
-**Alternativa con Postman.** Importe la [colección de 15 solicitudes](Postman/SegurosAuto.postman_collection.json) y ejecútela en orden sobre el catálogo inicial. La variable `base` apunta a `http://localhost:5050`. La colección guarda el ID para las siguientes consultas y deja una emisión en el historial por ejecución.
+El [controlador](SegurosAuto.Api/Controladores/PolizasController.cs) gestiona HTTP, el [servicio](SegurosAuto.Api/Servicios/ServicioPoliza.cs) aplica las reglas de emisión y el [contexto de EF Core](SegurosAuto.Api/Datos/ContextoSeguros.cs) guarda los datos en SQL Server.
 
-## Endpoints
-
-### Pólizas
-
-| Método | Ruta | Resultado |
-| :--- | :--- | :--- |
-| `POST` | `/api/polizas/emitir` | Registra una emisión completa y devuelve la póliza (201). |
-| `GET` | `/api/polizas/{id}` | Devuelve cliente, vehículo y coberturas aplicadas (200). |
-| `GET` | `/api/polizas` | Lista las emisiones desde la más reciente (200). |
-
-### Catálogos
-
-El CRUD básico se aplica a clientes y coberturas. Los vehículos se registran durante la emisión. Las pólizas emitidas quedan disponibles para consulta.
-
-| Método | Clientes | Coberturas | Resultado |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/clientes` | `/api/coberturas` | Lista (200) |
-| `GET` | `/api/clientes/{id}` | `/api/coberturas/{id}` | Detalle (200) |
-| `POST` | `/api/clientes` | `/api/coberturas` | Registro creado (201) |
-| `PUT` | `/api/clientes/{id}` | `/api/coberturas/{id}` | Registro actualizado (204) |
-| `DELETE` | `/api/clientes/{id}` | `/api/coberturas/{id}` | Registro eliminado (204) |
-
-### Cédula y RUC de Nicaragua
-
-Al crear o editar un cliente, envíe `identificacion` como texto para conservar los ceros iniciales. La API admite los siguientes formatos de 14 caracteres, sin contar los guiones.
-
-| Identificación | Formato | Ejemplo ficticio |
-| :--- | :--- | :--- |
-| Cédula o RUC de nacional con cédula | 3 cifras de municipio, fecha `DDMMAA`, 4 cifras consecutivas y una letra | `001-150595-9999K` o `0011505959999K` |
-| RUC de persona jurídica | `J` y 13 dígitos | `J0001234567890` |
-| RUC de nacional sin cédula | `N` y 13 dígitos | `N0001234567892` |
-| RUC de extranjero residente | `R` y 13 dígitos | `R0001234567893` |
-| RUC de extranjero no residente | `E` y 13 dígitos | `E0001234567894` |
-
-La API comprueba la estructura y la fecha de la cédula, descarta el código municipal `000` y guarda la identificación en mayúsculas, sin guiones ni espacios exteriores. Enviar la misma cédula con otra presentación para un segundo cliente produce un conflicto (409).
-
-La validación es de formato. No comprueba la asignación del municipio, el cálculo de la letra ni la existencia o vigencia del documento en registros oficiales.
-
-Fuentes de referencia · [Ley de Identificación Ciudadana, art. 31](https://www.pgr.gob.ni/PDF/2024/GACETA/GACETA_18_01_2024.pdf#page=39) · [Presentación de la cédula ante la DGI](https://dgienlinea.dgi.gob.ni/seguridad/registro_usuario.php?opcion=2) · [Formatos de RUC publicados por la DGI](https://www.dgi.gob.ni/pdfNoticia/1715)
-
-### Errores que se pueden comprobar
-
-| Estado | Cómo reproducirlo |
-| :--- | :--- |
-| `400 Bad Request` | Enviar `coberturaIds: []`, repetir un ID o indicar un año fuera de rango. |
-| `404 Not Found` | Consultar una póliza inexistente o emitir con un cliente o cobertura inexistente. |
-| `409 Conflict` | Duplicar la identificación de un cliente o intentar eliminar una cobertura ya utilizada. |
-
-## Modelo de datos
+| Decisión | Motivo |
+| --- | --- |
+| Code First y migraciones | Cada versión del código incluye los cambios necesarios en la base. |
+| [DTO de emisión](SegurosAuto.Api/DTOs/Solicitudes.cs) | El servidor conserva el control del cálculo de la prima y de la numeración de la póliza. |
+| Importes en `decimal` | Los cálculos conservan los centavos. |
+| Una transacción por emisión | Si falla el registro de una cobertura, se revierten todos los cambios de la emisión. |
 
 ```mermaid
 erDiagram
@@ -142,42 +105,37 @@ erDiagram
     }
 ```
 
-**¿Por qué guardar el monto aplicado?** Si el precio de Robo cambia de 150 a 300, la póliza del ejemplo debe seguir mostrando 150 por Robo y una prima de 350. Por eso `Coberturas.MontoCobertura` representa el precio vigente y `PolizaCoberturas.MontoAplicado` conserva el importe de la emisión junto con el nombre de la cobertura.
+La clave compuesta de `PolizaCoberturas` evita repetir una cobertura en la misma póliza. La tabla conserva el nombre y el monto aplicados, de modo que la prima del ejemplo sigue siendo **350** aunque cambien las tarifas del catálogo.
 
-La clave compuesta `(PolizaId, CoberturaId)` impide duplicar una cobertura dentro de una póliza. El importe aplicado depende de esa combinación, lo que permite conservar el historial de forma compatible con la tercera forma normal.
+<details>
+<summary>Reglas de negocio y supuestos del prototipo</summary>
 
-### Decisiones y supuestos
+- **Emisión.** Se exige al menos una cobertura. El servidor suma los importes seleccionados para calcular la prima y toma el valor comercial del vehículo como suma asegurada.
+- **Vehículo.** Cada emisión conserva los datos declarados. Se admiten modelos desde 1886 hasta el año siguiente al actual (UTC).
+- **Identificación.** Se valida el formato de la [cédula](https://dgienlinea.dgi.gob.ni/seguridad/registro_usuario.php?opcion=2) o del [RUC de Nicaragua](https://www.dgi.gob.ni/pdfNoticia/1715). Se guarda en mayúsculas y sin guiones para evitar duplicados. No se comprueba la letra de control ni la inscripción oficial.
 
-- **Prima y suma asegurada.** El servidor suma los montos de las coberturas seleccionadas e ignora cualquier prima enviada por el consumidor. Se toma el valor comercial del vehículo como suma asegurada. Los importes son positivos, de tipo `decimal` y admiten hasta dos decimales.
-- **Año del vehículo.** El prototipo acepta desde 1886 hasta el año siguiente al actual, ambos incluidos. El límite superior se calcula en UTC al validar cada solicitud para admitir modelos del próximo año sin actualizar datos ni migraciones.
-- **Historial.** Cada emisión guarda los datos del vehículo tal como se declararon, incluso si la placa ya apareció antes. El cliente se consulta desde su registro actual. La fecha de emisión se registra en UTC y un índice único protege el número de póliza.
-- **Transacción.** Una sola llamada a `SaveChangesAsync` guarda el vehículo, la póliza y sus coberturas. Si una operación falla, SQL Server revierte el conjunto.
-
-### Recorrido de una solicitud
-
-| Capa | Responsabilidad | Código |
-| :--- | :--- | :--- |
-| Controlador | Recibe la solicitud y devuelve el estado HTTP. | [PolizasController](SegurosAuto.Api/Controladores/PolizasController.cs) |
-| Servicio | Valida las referencias, calcula la prima y prepara la emisión. | [ServicioPoliza](SegurosAuto.Api/Servicios/ServicioPoliza.cs) |
-| Datos | Define las relaciones, restricciones y persistencia con EF Core. | [ContextoSeguros](SegurosAuto.Api/Datos/ContextoSeguros.cs) |
+</details>
 
 ## Pruebas
 
-Ejecute desde la raíz de la solución en una segunda terminal. Las pruebas inician su propio servidor.
+Desde la raíz del proyecto, en otra terminal, ejecute las [pruebas de xUnit](SegurosAuto.Pruebas). Las de integración crean y eliminan una base temporal en LocalDB.
+
+<details>
+<summary>Ejecutar las pruebas con otro servidor SQL</summary>
+
+Sustituya `localhost` por una instancia de desarrollo con permisos para crear y eliminar bases. Las pruebas generan un nombre de base distinto en cada ejecución.
+
+```powershell
+$env:SQL_PRUEBAS = "Server=localhost;Integrated Security=true;TrustServerCertificate=true"
+```
+
+</details>
 
 ```powershell
 dotnet test
 ```
 
-Las [pruebas de integración](SegurosAuto.Pruebas/PruebasIntegracion.cs) verifican la emisión, los límites del año, los catálogos, el historial, la numeración concurrente y las respuestas de Swagger. Crean y eliminan una base temporal de nombre aleatorio en LocalDB.
-
-Para usar otro servidor de pruebas, defina `SQL_PRUEBAS` con una conexión que permita crear y eliminar bases. Si configuró la conexión de desarrollo en la misma terminal, puede reutilizarla con `$env:SQL_PRUEBAS = $env:ConnectionStrings__Seguros`. Las pruebas sustituyen el nombre de la base por uno temporal.
-
-Para ejecutar únicamente la [prueba unitaria del cálculo de la prima](SegurosAuto.Pruebas/PruebasPrima.cs) sin SQL Server, utilice el filtro siguiente.
-
-```powershell
-dotnet test --filter FullyQualifiedName~PruebasPrima
-```
+Para comprobar solo el cálculo de la prima sin SQL Server, ejecute `dotnet test --filter FullyQualifiedName~PruebasPrima`.
 
 ---
 
