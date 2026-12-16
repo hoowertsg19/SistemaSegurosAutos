@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.mdf
+*.ldf
+TestResults/
+logo-seguros-lafise-*.png
+.env
+appsettings.Development.json
